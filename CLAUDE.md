@@ -1,7 +1,7 @@
 # Style Aura — project context for Claude Code
 
 ## Who you are helping
-Ghala Aldibani (team leader) with Jana Asiri and Raneem Ayman, HCI2011 (User Interface Design), Umm Al-Qura University, Section 10.
+Ghala Aldibani (team leader) with Jana Asiri and Raneem Ayman, Umm Al-Qura University, Section 10.
 All three code on this laptop (Windows, PowerShell, VS Code).
 
 **Always reply in Arabic (Saudi dialect).** Go one small step at a time, explain what each change does and why, and wait for the user to confirm ("خلصت") before the next step. The team must understand the code because they will be asked about it.
