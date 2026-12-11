@@ -2,11 +2,25 @@
 
 **Your digital closet with a built-in stylist.** A mobile-first web app for women aged 18–24: take a 10-question style quiz, organise your wardrobe, get outfit ideas from a rule-based "AI" stylist, plan event outfits, and share looks with friends. The interface **adapts in real time** to errors, hesitation and cognitive load.
 
-> HCI2011 User Interface Design · Umm Al-Qura University · Section 10
 > Team: **Ghala Aldibani** (leader), **Jana Asiri**, **Raneem Ayman**
 
 🔗 **Live app:** https://style-aura-inky.vercel.app
 🎨 **Figma:** Lab 6 Prototype
+
+![Style Aura screens](docs/images/screens.png)
+
+## From research to a tested app
+
+| Phase | What we did | Key results |
+|---|---|---|
+| 1. User research | Bilingual survey (Google Forms, 21 questions, n = 100), hypotheses, personas, journey map, HTA | 66 % feel they have "nothing to wear", 56 % forget what they own, 69 % bought an event item they didn't need, 72 % prefer mobile → the **digital closet** became the core of the app |
+| 2. Design | Figma prototype, design system and accessibility audit | Mobile frames (390 × 844), WCAG contrast fixes |
+| 3. Implementation | React + Firebase app with real-time adaptive UX | 5 adaptive features, WCAG 2.1 AA work, live database, prompt-engineering log |
+| 4. Testing | Lighthouse audits + think-aloud usability test with 6 target users + SUS | **SUS 94.2 / 100** ("Excellent"), **100 %** task completion (18 / 18), **0 %** errors, Lighthouse accessibility **100** on Home and Wardrobe |
+
+Full reports: [Phase 1 – User research](docs/reports/Phase1_User_Research.pdf) · [Phase 3 – Implementation & adaptive UX](docs/reports/Phase3_Implementation_Adaptive_UX.pdf) · [Phase 4 – Usability testing](docs/reports/Phase4_Usability_Testing.pdf)
+
+**Next iteration (from the test results):** faster loading on Home and Wardrobe (render-blocking requests, LCP 5.2 s / 8.9 s), a clearer loading state for the Wardrobe, caching and cookie clean-up, and first-time guidance to improve learnability.
 
 ## Features
 
@@ -60,5 +74,5 @@ src/
   data/         styles, quiz, product catalog, colours, categories
   lib/          Firebase, Firestore helpers, stylist, validators, image compression
   pages/        one folder per area (auth, quiz, main, wardrobe, outfits, events, social, profile)
-docs/           HCI mapping, GitHub guide (Arabic), screenshot checklist
+docs/           HCI mapping, phase reports (PDF), screenshots, GitHub guide (Arabic), screenshot checklist
 ```
