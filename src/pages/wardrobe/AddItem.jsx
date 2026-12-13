@@ -48,7 +48,7 @@ function ItemForm({ existing }) {
   usePageTitle(editing ? 'Edit item' : 'Add clothing item')
   const navigate = useNavigate()
   const { user } = useAuth()
-  const { logEvent } = useAdaptive()
+  const { logEvent, announce } = useAdaptive()
   const toast = useToast()
   const tracker = useFieldErrorTracker({ screen: 'add-item', validators: VALIDATORS, hints: HINTS })
   const { attachForm } = tracker
@@ -59,6 +59,9 @@ function ItemForm({ existing }) {
   const [category, setCategory] = useState(existing?.category ?? '')
   const [kind, setKind] = useState(existing?.kind ?? '')
   const [color, setColor] = useState(existing?.color ?? '')
+  const [name, setName] = useState(existing?.name ?? '')
+  // true once the user types a name herself (or when editing): we never overwrite it.
+  const [nameTyped, setNameTyped] = useState(Boolean(existing?.name))
   const [image, setImage] = useState(existing?.image ?? null)
   const [photoError, setPhotoError] = useState('')
   const [processing, setProcessing] = useState(false)
@@ -77,6 +80,21 @@ function ItemForm({ existing }) {
 
   const effectiveKind = kind && KINDS[category]?.some((k) => k.id === kind) ? kind : CATEGORIES.find((c) => c.id === category)?.kind
   const preview = { image, kind: effectiveKind ?? 'tshirt', color: color || 'grey', name: 'Item preview' }
+
+  // Phase 4 fix 2: suggest a name from colour + type ("Black hoodie") so users don't have to invent one.
+  // Runs from the chip handlers (not an effect) and never replaces a name the user typed.
+  function autofillName(nextCategory, nextKind, nextColor) {
+    if (nameTyped || !nextCategory || !nextColor) return
+    const kindId = nextKind && KINDS[nextCategory]?.some((k) => k.id === nextKind) ? nextKind : CATEGORIES.find((c) => c.id === nextCategory)?.kind
+    const kindName = KINDS[nextCategory]?.find((k) => k.id === kindId)?.name
+    if (!kindName) return
+    const suggestion = `${COLORS[nextColor].name} ${kindName.toLowerCase()}`
+    if (suggestion === name) return
+    setName(suggestion)
+    tracker.clearFieldError('name')
+    logEvent('item_name_autofilled', { name: suggestion, category: nextCategory, kind: kindId, color: nextColor })
+    announce(`Name filled in: ${suggestion}. You can change it.`)
+  }
 
   async function onPhoto(e) {
     const file = e.target.files?.[0]
@@ -191,9 +209,20 @@ function ItemForm({ existing }) {
         onSubmit={handleSubmit}
         onInput={() => setDirty(true)}
         noValidate
-        className="mt-4 flex flex-col gap-5"
+        className="mt-4 flex flex-col gap-5 [&_*]:scroll-mb-28"
       >
-        <Input label="Name" placeholder="e.g. Black hoodie" defaultValue={existing?.name} maxLength={30} {...tracker.fieldProps('name')} />
+        <Input
+          label="Name"
+          placeholder="Pick a type and colour, or type a name"
+          value={name}
+          onChange={(e) => {
+            setName(e.target.value)
+            setNameTyped(true)
+          }}
+          maxLength={30}
+          hint={!nameTyped && name ? 'Filled in for you from the colour and type. You can change it.' : undefined}
+          {...tracker.fieldProps('name')}
+        />
 
         <ChipGroup
           legend="Category"
@@ -203,7 +232,9 @@ function ItemForm({ existing }) {
           value={category}
           onChange={(val) => {
             setCategory(val)
+            setKind('')
             setDirty(true)
+            autofillName(val, '', color)
           }}
           error={tracker.errors.category}
           adaptiveHint={tracker.fieldProps('category').adaptiveHint}
@@ -218,6 +249,7 @@ function ItemForm({ existing }) {
           onChange={(val) => {
             setColor(val)
             setDirty(true)
+            autofillName(category, kind, val)
           }}
           error={tracker.errors.color}
           adaptiveHint={tracker.fieldProps('color').adaptiveHint}
@@ -232,7 +264,10 @@ function ItemForm({ existing }) {
                 size="sm"
                 options={KINDS[category].map((k) => ({ value: k.id, label: k.name }))}
                 value={effectiveKind}
-                onChange={setKind}
+                onChange={(val) => {
+                  setKind(val)
+                  autofillName(category, val, color)
+                }}
               />
             )}
             <ChipGroup
@@ -261,12 +296,23 @@ function ItemForm({ existing }) {
           </>
         )}
 
-        <Button type="submit" fullWidth size={simple.simplified ? 'lg' : 'md'}>
-          {editing ? 'Save changes' : 'Save to Wardrobe'}
-        </Button>
-        <Button variant="ghost" fullWidth onClick={leave}>
-          Cancel
-        </Button>
+        {/*
+          Phase 4 fix 2: Save is pinned to the bottom of the screen so it is always visible.
+          It stays the last element of the form, so it never covers a field when scrolled to the end,
+          and fields scrolled into view on focus keep a gap above it (scroll-mb-28 on the form).
+          `-bottom-8` cancels <main>'s pb-8 so the bar sits on the real bottom edge.
+        */}
+        <div
+          className="sticky -bottom-8 z-10 -mx-6 flex gap-3 border-t border-line bg-canvas/95 px-6 pt-3 backdrop-blur"
+          style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+        >
+          <Button variant="ghost" onClick={leave}>
+            Cancel
+          </Button>
+          <Button type="submit" fullWidth size={simple.simplified ? 'lg' : 'md'}>
+            {editing ? 'Save changes' : 'Save to Wardrobe'}
+          </Button>
+        </div>
       </form>
 
       <Dialog

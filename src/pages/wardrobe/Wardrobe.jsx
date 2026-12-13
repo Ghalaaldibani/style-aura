@@ -62,6 +62,18 @@ export default function Wardrobe() {
         />
       ) : (
         <>
+          {/*
+            Phase 4 fix 3: the clear next step after adding clothes (Nielsen #10, #1).
+            In the user test people couldn't find AI Suggest from the Wardrobe.
+          */}
+          <Button
+            to="/outfits/create?tab=ai"
+            fullWidth
+            className="mb-4"
+            onClick={() => logEvent('wardrobe_ai_cta', { items: items.length })}
+          >
+            ✨ Style an outfit with AI
+          </Button>
           {usedCategories.length > 1 && (
             <ChipGroup
               legend="Filter by category"
@@ -94,10 +106,10 @@ export default function Wardrobe() {
 
       {items.length > 0 && (
         <div className="mt-5 flex flex-col gap-4">
-          <Button to="/wardrobe/add" fullWidth>
+          <Button to="/wardrobe/add" variant="secondary" fullWidth>
             + Add item
           </Button>
-          <Button to="/events" variant="secondary" fullWidth>
+          <Button to="/events" variant="ghost" fullWidth>
             Plan an event outfit
           </Button>
         </div>

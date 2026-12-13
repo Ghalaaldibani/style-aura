@@ -10,6 +10,8 @@ import OutfitCollage from '../../components/art/OutfitCollage'
 import ChipGroup from '../../components/ui/ChipGroup'
 import FullScreenLoader from '../../components/FullScreenLoader'
 import { iconButtonClass } from '../../components/ui/PageHeader'
+import OnboardingTips from '../../components/OnboardingTips'
+import { updateUser } from '../../lib/db'
 
 function VerifyBanner({ user }) {
   const [sent, setSent] = useState(false)
@@ -35,9 +37,19 @@ function VerifyBanner({ user }) {
 export default function Home() {
   usePageTitle('Outfits for you')
   const { user, profile, profileLoading } = useAuth()
-  const { logEvent } = useAdaptive()
+  const { logEvent, adaptiveOn } = useAdaptive()
   const myStyle = profile?.style ?? null
   const [filter, setFilter] = useState(null) // null = the user's own style (adaptive default)
+  const [tipsClosed, setTipsClosed] = useState(false)
+
+  // Phase 4 fix 3: one-time tips. Hidden after dismissal (saved in Firestore) or when Adaptive help is off.
+  const showTips = Boolean(profile) && !profile.onboardingSeen && adaptiveOn && !tipsClosed
+
+  function dismissTips(how) {
+    setTipsClosed(true)
+    updateUser(user.uid, { onboardingSeen: true }).catch(() => {})
+    logEvent('onboarding_dismissed', { how })
+  }
 
   if (profileLoading) return <FullScreenLoader />
   // New users go to the quiz first (unless they skipped it).
@@ -74,6 +86,8 @@ export default function Home() {
       </header>
 
       <VerifyBanner user={user} />
+
+      {showTips && <OnboardingTips onDismiss={dismissTips} />}
 
       {!myStyle && (
         <div className="mb-4 rounded-2xl border border-line bg-white p-4">

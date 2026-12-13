@@ -32,6 +32,7 @@ const InteractionLog = lazy(() => import('./pages/profile/InteractionLog'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 const DevPlayground = import.meta.env.DEV ? lazy(() => import('./pages/DevPlayground')) : null
 const DevArt = import.meta.env.DEV ? lazy(() => import('./pages/DevArt')) : null
+const DevNavPreview = import.meta.env.DEV ? lazy(() => import('./pages/DevNavPreview')) : null
 
 export default function App() {
   return (
@@ -73,6 +74,8 @@ export default function App() {
 
         {DevPlayground && <Route path="/dev/ui" element={<DevPlayground />} />}
         {DevArt && <Route path="/dev/art" element={<DevArt />} />}
+        {DevNavPreview && <Route path="/dev/nav" element={<DevNavPreview />} />}
+        {import.meta.env.DEV && <Route path="/dev/add-item" element={<AddItem />} />}
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

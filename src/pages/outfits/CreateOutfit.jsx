@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/AuthContext'
 import { useAdaptive } from '../../adaptive/AdaptiveContext'
 import { useSimplifiedUI } from '../../adaptive/useSimplifiedUI'
@@ -54,7 +54,9 @@ export default function CreateOutfit() {
   const simple = useSimplifiedUI({ screen: 'create-outfit', idleMs: 20000, errorThreshold: 2 })
   const { attach: attachSensor } = simple
 
-  const [tab, setTab] = useState('ai')
+  // ?tab=ai (from the Wardrobe button or the Home tips) or ?tab=manual opens that tab directly.
+  const [searchParams] = useSearchParams()
+  const [tab, setTab] = useState(searchParams.get('tab') === 'manual' ? 'manual' : 'ai')
   const [status, setStatus] = useState('idle') // idle | loading | done | empty
   const [progress, setProgress] = useState(0)
   const [result, setResult] = useState(null)

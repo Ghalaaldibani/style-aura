@@ -88,6 +88,16 @@ export function useFieldErrorTracker({ screen, validators, hints = {}, threshold
     [registerErrors, reportError, screen]
   )
 
+  // A field was filled in by the app (no "input" event fires), so drop its error if it had one.
+  const clearFieldError = useCallback((field) => {
+    setErrors((prev) => {
+      if (!prev[field]) return prev
+      const next = { ...prev }
+      delete next[field]
+      return next
+    })
+  }, [])
+
   // DOM listeners
   useEffect(() => {
     const form = formEl
@@ -160,5 +170,5 @@ export function useFieldErrorTracker({ screen, validators, hints = {}, threshold
     adaptiveHint: showHint(name) ? hints[name] : undefined,
   })
 
-  return { attachForm: setFormEl, errors, counts, validate, setServerError, fieldProps, showHint, clearErrors: () => setErrors({}) }
+  return { attachForm: setFormEl, errors, counts, validate, setServerError, clearFieldError, fieldProps, showHint, clearErrors: () => setErrors({}) }
 }
