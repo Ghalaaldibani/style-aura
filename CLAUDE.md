@@ -62,7 +62,8 @@ Bonus: live database (Firebase) storing user data or interaction logs.
 - ✅ Phase 11 (2026-11-23): deployed with Vercel CLI (logged in as the team leader; project `style-aura`, linked in `.vercel/`). Live: https://style-aura-inky.vercel.app. 6 `VITE_FIREBASE_*` env vars added as type `config` (Firebase web keys are public by design). Redeploy: `npx vercel deploy --prod --yes` (auto-deploy on push NOT connected yet).
 - ✅ (2026-11-23) Team published the new `firestore.rules` and added `style-aura-inky.vercel.app` to Firebase Auth → Authorized domains. Vercel plugin skipped: `/plugin` isn't available in the VS Code extension (Bun 1.4.5 was installed); use `npx vercel ls style-aura` for status instead.
 - ✅ (2026-12-11) Team added `docs/reports/` (3 phase PDFs), `docs/images/screens.png` and a results summary in README on GitHub; pulled locally (no conflicts). Course name removed from all files and from the GitHub repo description; do NOT add the course name or student numbers back anywhere. `docs/` added to `.vercelignore` (reports stay on GitHub only). Redeployed: https://style-aura-inky.vercel.app (Ready).
-- ⏳ Optional: `vercel git connect` for auto-deploy on push; final PROMPT_LOG cleanup for the report.
+- ✅ Phase 4 UI fixes (2026-12-13), PROMPT_LOG 39–41, deployed + verified live: (1) BottomNav SVG icons + active bar; (2) AddItem name auto-fill from colour + type (never overwrites typed name) + sticky Save bar (`-bottom-8` cancels main's pb-8); (3) Wardrobe primary "✨ Style an outfit with AI" → `/outfits/create?tab=ai`, Home one-time `OnboardingTips` (`onboardingSeen` in users/{uid}, hidden when Adaptive help off). Dev-only previews: `/dev/nav`, `/dev/add-item`.
+- ⏳ Next: team takes AFTER screenshots for the Phase 4 report; optional `vercel git connect` for auto-deploy; final PROMPT_LOG cleanup.
 
 ## Next steps (original plan)
 - 8.2 Wrap the app in `AdaptiveProvider` (main.jsx) + add `.high-contrast` CSS variable overrides in index.css
